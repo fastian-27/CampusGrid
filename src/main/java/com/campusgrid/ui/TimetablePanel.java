@@ -36,6 +36,8 @@ public class TimetablePanel extends JPanel {
     private final LookupDAO lookupDAO = new LookupDAO();
     private final EquipmentRequestDAO reqDAO = new EquipmentRequestDAO();
     private final TimetableTableModel tableModel;
+    private final com.campusgrid.service.ReportExportService exportService = new com.campusgrid.service.ReportExportService();
+    private FilterCriteria currentFilter = new FilterCriteria();
 
     public TimetablePanel(User currentUser, boolean canCreateBookings) {
         this.currentUser = currentUser;
@@ -50,11 +52,11 @@ public class TimetablePanel extends JPanel {
             add(buildBookingCreatorPanel(), BorderLayout.SOUTH);
         }
     }
-  /*  @FunctionalInterface
+   @FunctionalInterface
     private interface ExportTask {
         void execute(java.io.File target) throws Exception;
-    } */
-    /* private void chooseAndExport(String defaultFileName, ExportTask task) {
+    }
+     private void chooseAndExport(String defaultFileName, ExportTask task) {
         javax.swing.JFileChooser chooser = new javax.swing.JFileChooser();
         chooser.setSelectedFile(new java.io.File(defaultFileName));
         if (chooser.showSaveDialog(this) == javax.swing.JFileChooser.APPROVE_OPTION) {
@@ -65,7 +67,8 @@ public class TimetablePanel extends JPanel {
                 JOptionPane.showMessageDialog(this, "Export failed: " + ex.getMessage(), "Export Error", JOptionPane.ERROR_MESSAGE);
             }
         }
-    } */
+    }
+
     private JPanel buildFilterBar() {
         JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
         bar.setBorder(BorderFactory.createTitledBorder("Live Schedule Filters"));
@@ -93,7 +96,7 @@ public class TimetablePanel extends JPanel {
 
                 String day = (String) dayBox.getSelectedItem();
                 if (day != null && !day.startsWith("All")) fc.setDay(day);
-
+                currentFilter = fc;
                 tableModel.applyFilter(fc);
             };
 
@@ -108,6 +111,20 @@ public class TimetablePanel extends JPanel {
             bar.add(new JLabel("Instructor:")); bar.add(instructorBox);
             bar.add(new JLabel("Cohort:"));     bar.add(cohortBox);
             bar.add(new JLabel("Day:"));        bar.add(dayBox);
+            JButton exportCsvBtn = new JButton("Export CSV");
+            JButton utilCsvBtn   = new JButton("Utilization Report");
+            JButton exportPdfBtn = new JButton("Export PDF");
+
+            exportCsvBtn.addActionListener(e -> chooseAndExport("schedule.csv", file ->
+                    exportService.exportScheduleToCsv(currentFilter, file)));
+            utilCsvBtn.addActionListener(e -> chooseAndExport("room_utilization.csv", file ->
+                    exportService.exportRoomUtilizationCsv(file)));
+            exportPdfBtn.addActionListener(e -> chooseAndExport("timetable.pdf", file ->
+                    exportService.exportScheduleToPdf(currentFilter, file)));
+
+            bar.add(exportCsvBtn);
+            bar.add(utilCsvBtn);
+            bar.add(exportPdfBtn);
         } catch (SQLException e) {
             bar.add(new JLabel("Filter load error: " + e.getMessage()));
         }
@@ -189,7 +206,7 @@ public class TimetablePanel extends JPanel {
         return form;
     }
     // see if this code fits here or not..
-    JButton exportCsvBtn = new JButton("Export CSV");
+   /* JButton exportCsvBtn = new JButton("Export CSV");
     JButton utilCsvBtn   = new JButton("Utilization Report");
     JButton exportPdfBtn = new JButton("Export PDF");
 exportCsvBtn.addActionListener(e -> chooseAndExport("schedule.csv", file ->
@@ -200,5 +217,5 @@ exportPdfBtn.addActionListener(e -> chooseAndExport("timetable.pdf", file ->
             exportService.exportScheduleToPdf(currentFilter, file)));
 bar.add(exportCsvBtn);
 bar.add(utilCsvBtn);
-bar.add(exportPdfBtn);
+bar.add(exportPdfBtn);*/
 }

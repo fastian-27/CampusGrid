@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="CampusGrid">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/CampusGrid.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
